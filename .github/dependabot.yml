@@ -31,6 +31,16 @@ updates:
     groups:
       nuget-minor-and-patch:
         update-types: [minor, patch]
+    # Every project targets net10.0, the LTS release. The 11.0 packages of the
+    # shared framework belong with a move to .NET 11, which is a decision for
+    # the whole lab, not a weekly bump. Test.Sdk and the rest still get majors.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directories:
@@ -46,6 +56,12 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    # TypeScript 7 no longer exports `typescript/lib/tsc`, which vue-tsc needs:
+    # web-vue's build fails with ERR_PACKAGE_PATH_NOT_EXPORTED. Both web apps
+    # stay on one TypeScript version; lift this when vue-tsc supports 7.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pub
     directory: /apps/mobile-flutter
@@ -69,6 +85,13 @@ updates:
     groups:
       terraform:
         patterns: ["*"]
+    # azurerm 5 fails `terraform validate` in 10-keycloak-azure (`service_endpoints`
+    # renamed, `private_dns_zone_id` now required). 30-azure validates, but like
+    # 10 it has been applied for real, so the upgrade needs a real apply, not a
+    # version bump.
+    ignore:
+      - dependency-name: "hashicorp/azurerm"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directories:
@@ -78,3 +101,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # An aspnet:11.0 runtime does not start the net10.0 API (there is no
+    # RollForward). sdk:11.0 does build it, but the two images move together,
+    # with the projects.
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/aspnet"
+        update-types: ["version-update:semver-major"]
