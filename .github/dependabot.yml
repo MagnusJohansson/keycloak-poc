@@ -85,9 +85,10 @@ updates:
     groups:
       terraform:
         patterns: ["*"]
-    # azurerm 5 fails `terraform validate` here (`service_endpoints` renamed,
-    # `private_dns_zone_id` now required). Both Azure modules have been applied
-    # for real, so the upgrade needs a real apply, not a version bump.
+    # azurerm 5 fails `terraform validate` in 10-keycloak-azure (`service_endpoints`
+    # renamed, `private_dns_zone_id` now required). 30-azure validates, but like
+    # 10 it has been applied for real, so the upgrade needs a real apply, not a
+    # version bump.
     ignore:
       - dependency-name: "hashicorp/azurerm"
         update-types: ["version-update:semver-major"]
@@ -100,8 +101,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    # The 11.0 images would build or run a net10.0 API: an aspnet:11.0 runtime
-    # does not start a .NET 10 app by default. They move with the projects.
+    # An aspnet:11.0 runtime does not start the net10.0 API (there is no
+    # RollForward). sdk:11.0 does build it, but the two images move together,
+    # with the projects.
     ignore:
       - dependency-name: "dotnet/sdk"
         update-types: ["version-update:semver-major"]
