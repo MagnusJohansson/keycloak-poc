@@ -77,6 +77,7 @@ updates:
     directories:
       - /infra/terraform/10-keycloak-azure
       - /infra/terraform/20-realm
+      - /infra/terraform/25-openfga
       - /infra/terraform/30-azure
     schedule:
       interval: weekly
