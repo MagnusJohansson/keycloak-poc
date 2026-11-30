@@ -35,6 +35,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
+      # global.json pins SDK 10.0. Without it the runner's newest SDK (11.0.100) built
+      # everything while this job said 10.0.x, and nothing failed. Keep it that way.
+      - name: SDK is 10.0
+        run: dotnet --version | tee /dev/stderr | grep -q '^10\.0\.'
       - run: dotnet restore apps/api-dotnet/DocVault.slnx
       - run: dotnet build apps/api-dotnet/DocVault.slnx --no-restore --configuration Release
       - name: Test (unit + integration + security)
