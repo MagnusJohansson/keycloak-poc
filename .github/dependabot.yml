@@ -41,6 +41,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "System.Security.Cryptography.ProtectedData"
         update-types: ["version-update:semver-major"]
+      # Microsoft.AspNetCore.OpenApi 10's source generator emits code for
+      # Microsoft.OpenApi 2.x; with 3.x the API does not compile (#57). It moves
+      # with Microsoft.AspNetCore.OpenApi.
+      - dependency-name: "Microsoft.OpenApi"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directories:
@@ -90,9 +95,12 @@ updates:
     # renamed, `private_dns_zone_id` now required). 30-azure validates, but like
     # 10 it has been applied for real, so the upgrade needs a real apply, not a
     # version bump.
+    # A version range, not `update-types`: the lock files are not committed, so
+    # Dependabot sees no current version ("from  to 5.14.0" in its log) and
+    # cannot tell that 5.x is a major. `semver-major` here ignored nothing.
     ignore:
       - dependency-name: "hashicorp/azurerm"
-        update-types: ["version-update:semver-major"]
+        versions: [">= 5.0"]
 
   - package-ecosystem: docker
     directories:
