@@ -47,6 +47,10 @@ There are **two** solutions, both `.slnx` (new format) — there is no `.sln`:
 `apps/api-dotnet/DocVault.slnx` and `apps/desktop-winui/DocVault.Desktop.slnx`. See the WinUI
 traps for why they must stay separate.
 
+`global.json` pins the .NET SDK to 10.0 (`rollForward: latestFeature`). Without it the newest
+installed SDK wins: CI's `setup-dotnet` asked for `10.0.x` while the runner's 11.0.100 built
+everything, and so did this machine. The `.NET API` job asserts the version.
+
 Terraform is on PATH (v1.15.8, Homebrew). Every module needs `terraform init -backend=false`
 before `validate`.
 
